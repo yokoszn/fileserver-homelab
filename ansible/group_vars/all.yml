@@ -1,0 +1,77 @@
+---
+# -----------------------------------------------------------------------------
+# Samba
+# -----------------------------------------------------------------------------
+samba_workgroup: WORKGROUP
+samba_shares:
+  - name: shares
+    path: /srv/shares
+    valid_users: "@staff"
+  - name: homes
+    path: /srv/homes
+    browseable: "no"
+    valid_users: "%S"
+
+# -----------------------------------------------------------------------------
+# NFS
+# -----------------------------------------------------------------------------
+nfs_exports:
+  - path: /srv/shares
+    network: 192.168.1.0/24
+    options: "rw,sync,no_subtree_check,root_squash"
+  - path: /srv/homes
+    network: 192.168.1.0/24
+    options: "rw,sync,no_subtree_check,root_squash"
+
+# -----------------------------------------------------------------------------
+# Storage (LVM)
+# -----------------------------------------------------------------------------
+lvm_vg: data-vg
+lvm_pv_device: /dev/vdb
+lvm_volumes:
+  - name: shares
+    size: 80G
+    mount: /srv/shares
+    fstype: ext4
+    opts: defaults
+  - name: homes
+    size: 50G
+    mount: /srv/homes
+    fstype: ext4
+    opts: defaults,usrquota
+
+# -----------------------------------------------------------------------------
+# Users and groups
+# -----------------------------------------------------------------------------
+server_groups:
+  - staff
+  - finance
+  - it
+
+server_users:
+  - name: jsmith
+    groups: [staff]
+  - name: ajones
+    groups: [finance]
+
+# Per-user home directory quota in 1 KB blocks (20 GB soft, 25 GB hard)
+user_quota_block_soft: 20971520
+user_quota_block_hard: 26214400
+
+# -----------------------------------------------------------------------------
+# Backup (restic)
+# -----------------------------------------------------------------------------
+# IMPORTANT: replace `backup_password` with an ansible-vault-encrypted variable
+# before using this in any real environment.
+backup_repo: "/backup/restic"
+backup_password: "changeme"
+backup_keep_daily: 30
+backup_keep_weekly: 4
+
+# -----------------------------------------------------------------------------
+# Printing (CUPS)
+# -----------------------------------------------------------------------------
+printing_admin_group: "lpadmin"
+printing_listen_addresses:
+  - "127.0.0.1:631"
+  # Add the file server's LAN address here once known, e.g. "192.168.1.50:631"

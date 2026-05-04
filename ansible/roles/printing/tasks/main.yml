@@ -1,0 +1,29 @@
+---
+- name: Install CUPS and Samba print integration
+  ansible.builtin.apt:
+    name:
+      - cups
+      - cups-bsd
+      - cups-client
+      - samba
+    state: present
+
+- name: Ensure cups admin group exists
+  ansible.builtin.group:
+    name: "{{ printing_admin_group }}"
+    state: present
+
+- name: Configure CUPS to listen on configured addresses
+  ansible.builtin.template:
+    src: cupsd.conf.j2
+    dest: /etc/cups/cupsd.conf
+    owner: root
+    group: lp
+    mode: "0640"
+  notify: Restart cups
+
+- name: Enable and start CUPS
+  ansible.builtin.service:
+    name: cups
+    state: started
+    enabled: true

@@ -1,0 +1,13 @@
+---
+- name: Install Cockpit
+  ansible.builtin.apt:
+    name:
+      - cockpit
+      - cockpit-storaged
+    state: present
+
+- name: Enable and start Cockpit socket
+  ansible.builtin.service:
+    name: cockpit.socket
+    state: started
+    enabled: true

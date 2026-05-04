@@ -1,0 +1,55 @@
+---
+- name: Install ufw
+  ansible.builtin.apt:
+    name: ufw
+    state: present
+
+- name: Set default-deny incoming policy
+  community.general.ufw:
+    direction: incoming
+    policy: deny
+
+- name: Set default-allow outgoing policy
+  community.general.ufw:
+    direction: outgoing
+    policy: allow
+
+- name: Allow SSH (TCP 22)
+  community.general.ufw:
+    rule: allow
+    port: "22"
+    proto: tcp
+
+- name: Allow Samba (TCP 445)
+  community.general.ufw:
+    rule: allow
+    port: "445"
+    proto: tcp
+
+- name: Allow NetBIOS session (TCP 139)
+  community.general.ufw:
+    rule: allow
+    port: "139"
+    proto: tcp
+
+- name: Allow NFS (TCP 2049)
+  community.general.ufw:
+    rule: allow
+    port: "2049"
+    proto: tcp
+
+- name: Allow Cockpit (TCP 9090)
+  community.general.ufw:
+    rule: allow
+    port: "9090"
+    proto: tcp
+
+- name: Allow IPP / CUPS (TCP 631)
+  community.general.ufw:
+    rule: allow
+    port: "631"
+    proto: tcp
+
+- name: Enable ufw
+  community.general.ufw:
+    state: enabled

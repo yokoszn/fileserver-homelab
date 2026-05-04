@@ -1,0 +1,8 @@
+proxmox_endpoint  = "https://192.168.1.10:8006"
+proxmox_api_token = "terraform@pve!terraform-token=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+ssh_public_key    = "ssh-ed25519 AAAA... ansible@iris"
+vm_ip             = "192.168.1.50/24"
+vm_gateway        = "192.168.1.1"
+vm_node           = "pve"
+vm_id             = 101
+vm_name           = "fileserver"

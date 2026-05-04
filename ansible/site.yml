@@ -1,0 +1,15 @@
+---
+- name: Configure file server
+  hosts: fileserver
+  become: true
+  roles:
+    - base
+    - storage
+    - users
+    - samba
+    - nfs
+    - cockpit
+    - firewall
+    - backup
+    - printing
+    - updates

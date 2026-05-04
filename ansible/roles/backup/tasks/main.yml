@@ -1,0 +1,15 @@
+---
+- name: Deploy backup script
+  ansible.builtin.template:
+    src: backup.sh.j2
+    dest: /usr/local/sbin/backup.sh
+    owner: root
+    group: root
+    mode: "0750"
+
+- name: Schedule nightly backup
+  ansible.builtin.cron:
+    name: "restic backup"
+    hour: "2"
+    minute: "0"
+    job: "/usr/local/sbin/backup.sh >> /var/log/backup.log 2>&1"

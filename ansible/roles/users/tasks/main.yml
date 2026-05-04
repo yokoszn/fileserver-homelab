@@ -1,0 +1,33 @@
+---
+- name: Create groups
+  ansible.builtin.group:
+    name: "{{ item }}"
+    state: present
+  loop: "{{ server_groups }}"
+
+- name: Create users
+  ansible.builtin.user:
+    name: "{{ item.name }}"
+    groups: "{{ item.groups }}"
+    append: true
+    shell: /bin/bash
+    create_home: true
+    home: "/srv/homes/{{ item.name }}"
+  loop: "{{ server_users }}"
+
+- name: Apply per-user disk quota on /srv/homes
+  ansible.builtin.command:
+    cmd: >-
+      setquota -u {{ item.name }}
+      {{ user_quota_block_soft }} {{ user_quota_block_hard }}
+      0 0 /srv/homes
+  loop: "{{ server_users }}"
+  changed_when: false
+
+- name: Set group ownership on shared share directory
+  ansible.builtin.file:
+    path: /srv/shares
+    owner: root
+    group: staff
+    mode: "2770"
+    state: directory

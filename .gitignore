@@ -1,0 +1,22 @@
+# Terraform
+terraform/terraform.tfvars
+terraform/.terraform/
+terraform/.terraform.lock.hcl
+terraform/*.tfstate
+terraform/*.tfstate.*
+terraform/crash.log
+
+# Ansible
+*.retry
+ansible/.vault_pass
+ansible/.vault_pass.txt
+
+# Logs and editor cruft
+*.log
+*.swp
+*.swo
+.DS_Store
+
+# Local env files
+.env
+.envrc

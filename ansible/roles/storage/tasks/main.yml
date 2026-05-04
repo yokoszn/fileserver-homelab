@@ -1,0 +1,49 @@
+---
+- name: Create LVM physical volume on data disk
+  community.general.lvg:
+    vg: "{{ lvm_vg }}"
+    pvs: "{{ lvm_pv_device }}"
+
+- name: Create logical volumes
+  community.general.lvol:
+    vg: "{{ lvm_vg }}"
+    lv: "{{ item.name }}"
+    size: "{{ item.size }}"
+    state: present
+  loop: "{{ lvm_volumes }}"
+
+- name: Create filesystems on logical volumes
+  community.general.filesystem:
+    fstype: "{{ item.fstype }}"
+    dev: "/dev/{{ lvm_vg }}/{{ item.name }}"
+  loop: "{{ lvm_volumes }}"
+
+- name: Create mount points
+  ansible.builtin.file:
+    path: "{{ item.mount }}"
+    state: directory
+    mode: "0755"
+  loop: "{{ lvm_volumes }}"
+
+- name: Mount logical volumes and persist in fstab
+  ansible.posix.mount:
+    path: "{{ item.mount }}"
+    src: "/dev/{{ lvm_vg }}/{{ item.name }}"
+    fstype: "{{ item.fstype }}"
+    opts: "{{ item.opts }}"
+    state: mounted
+  loop: "{{ lvm_volumes }}"
+
+- name: Initialise quota database on volumes that request usrquota
+  ansible.builtin.command:
+    cmd: "quotacheck -cum {{ item.mount }}"
+    creates: "{{ item.mount }}/aquota.user"
+  loop: "{{ lvm_volumes }}"
+  when: "'usrquota' in item.opts"
+
+- name: Enable quotas on volumes that request usrquota
+  ansible.builtin.command:
+    cmd: "quotaon -u {{ item.mount }}"
+  loop: "{{ lvm_volumes }}"
+  when: "'usrquota' in item.opts"
+  changed_when: false

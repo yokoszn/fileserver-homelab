@@ -1,0 +1,18 @@
+[global]
+   workgroup = {{ samba_workgroup }}
+   server string = Home Lab File Server
+   security = user
+   map to guest = never
+   min protocol = SMB2
+   log level = 1
+
+{% for share in samba_shares %}
+[{{ share.name }}]
+   path = {{ share.path }}
+   browseable = {{ share.browseable | default('yes') }}
+   read only = no
+   valid users = {{ share.valid_users }}
+   create mask = 0660
+   directory mask = 0770
+
+{% endfor %}

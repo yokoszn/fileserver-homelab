@@ -1,0 +1,20 @@
+---
+- name: Install Samba
+  ansible.builtin.apt:
+    name: samba
+    state: present
+
+- name: Deploy smb.conf
+  ansible.builtin.template:
+    src: smb.conf.j2
+    dest: /etc/samba/smb.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart samba
+
+- name: Enable and start Samba
+  ansible.builtin.service:
+    name: smbd
+    state: started
+    enabled: true
